@@ -1,0 +1,70 @@
+//////////// basic ////////////////
+typedef SDL_Window, SDL_Renderer;
+
+typedef
+    SDL_WindowFlags as int,
+    SDL_InitFlags as int;
+
+typedef SDL_FRect as struct {
+    float x, y;
+    float w, h;
+};
+
+void SDL_Log(const char[&] fmt);
+bool SDL_Init(SDL_InitFlags flags);
+void SDL_Quit();
+
+SDL_Window&? SDL_CreateWindow(const char[&] title, int w, int h, SDL_WindowFlags flags);
+SDL_Renderer&? SDL_CreateRenderer(SDL_Window& window, const char[&]? name);
+
+/////////////// events /////////////
+typedef SDL_Event;
+SDL_Event&? PollEvent();
+int EventType(SDL_Event&? event);
+void DestroyEvent(SDL_Event&? event);
+
+///////////// rendering //////////////
+bool SDL_SetRenderDrawColor(SDL_Renderer& renderer, uint8 r, uint8 g, uint8 b, uint8 a);
+bool SDL_RenderFillRect(SDL_Renderer& renderer, const SDL_FRect& rect);
+bool SDL_RenderClear(SDL_Renderer& renderer);
+bool SDL_RenderPresent(SDL_Renderer& renderer);
+void SDL_Delay(uint32 ms);
+
+int main() {
+    const SDL_InitFlags SDL_INIT_VIDEO = 0x00000020;
+    SDL_Init(SDL_INIT_VIDEO);
+
+    // TODO: error handling
+    SDL_Window& win = SDL_CreateWindow("SDL3 for elash!", 400, 300, 0)!;
+    SDL_Renderer& renderer = SDL_CreateRenderer(win, null)!;
+
+    bool running = true;
+    while (running) {
+        SDL_Event&? event;
+        while (true) {
+            int SDL_EVENT_QUIT = 0x100;
+
+            event = PollEvent();
+            if (event == null) break;
+
+            int type = EventType(event);
+            if (type == SDL_EVENT_QUIT) {
+                running = false;
+            }
+
+            DestroyEvent(event);
+        }
+
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &SDL_FRect { 10, 10, 40, 40 });
+
+        SDL_RenderPresent(renderer);
+        SDL_Delay(16);
+    }
+
+    SDL_Quit();
+    return 0;
+}
